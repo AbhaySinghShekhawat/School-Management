@@ -10,7 +10,7 @@ exports.createUser = async (req, res) => {
                 message: 'Please provide all required fields: username, address',
             });
         }
-        // Check if the user already exists
+
         let existingUser = await User.findOne({ username: username });
         if(existingUser){
             return res.send({
@@ -25,14 +25,14 @@ exports.createUser = async (req, res) => {
                 message: 'Unable to geocode the address provided'
             });
         }
-        // Create a new user
+        
         let newUser = new User({
             username: username,
             address: address,
             latitude: geoRes[0].latitude,
             longitude: geoRes[0].longitude,
         });
-        // Save the user to the database
+        
         await newUser.save().then(() => {
             res.send({
                 status: 1,
@@ -90,9 +90,9 @@ exports.getUser = async (req, res) => {
   try {
     let userId = req.params.userId;
 
-    // अगर userId नहीं दिया तो सभी users return करो
+
     if (!userId) {
-      let users = await User.find({}); // ✅ User model use किया
+      let users = await User.find({}); 
       return res.send({
         status: 1,
         message: 'All users fetched successfully',
@@ -100,7 +100,7 @@ exports.getUser = async (req, res) => {
       });
     }
 
-    // अगर userId दिया गया है → check करो
+    
     let user = await User.findById(userId);
     if (!user) {
       return res.send({
@@ -109,7 +109,7 @@ exports.getUser = async (req, res) => {
       });
     }
 
-    // अगर मिला तो return करो
+    
     res.send({
       status: 1,
       message: 'User fetched successfully',

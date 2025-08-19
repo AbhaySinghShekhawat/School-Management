@@ -11,8 +11,6 @@ exports.addSchool = async (req,res)=>{
                 message:'Please provide all required fields: name, address, latitude, longitude', 
             })
         }
-
-        // Check if the school already exists
         let existingSchool = await School.findOne({name:name});
         if(existingSchool){
             return res.send({
@@ -20,14 +18,14 @@ exports.addSchool = async (req,res)=>{
                 message:'School with this name already exists'
             })
         }
-        // Create a new school
+    
         let newSchool = new School ({
             name:name,
             address:address,
             latitude:latitude,
             longitude:longitude
         })
-        // Save the school to the database
+  
         await newSchool.save().then(()=>{
             res.send({
                 status:1,
@@ -64,7 +62,7 @@ exports.getSchools = async (req,res)=>{
         schools: schools,
       });
     }
-        // Check if the user exists
+
         let user = await User.findById(userId);
         if(!user){
             return res.send({   
@@ -72,7 +70,7 @@ exports.getSchools = async (req,res)=>{
                 message:'User not found'
             });
         }
-        // If user exists, proceed to fetch schools
+
         if(!user.latitude || !user.longitude){
             return res.send({
                 status:0,
@@ -81,7 +79,7 @@ exports.getSchools = async (req,res)=>{
         }
         
         
-        // Fetch all schools from the database
+
         let schools = await School.find({});
         if(schools.length === 0){
             return res.send({
@@ -92,7 +90,7 @@ exports.getSchools = async (req,res)=>{
         
  
         let schoolsWithDistance = schools.map(school => {
-            // Calculate the distance using haversine formula
+
         
           let  distance = haversineDistance(
                user.latitude,
@@ -104,16 +102,16 @@ exports.getSchools = async (req,res)=>{
             distance = Number(distance.toFixed(2));
 
             return {
-                ...school._doc, // Spread the school document properties
-                distance: distance // Add the calculated distance
+                ...school._doc, 
+                distance: distance 
             }
             ;
         });
 
 
-        // Sort schools by distance
+        
         schoolsWithDistance.sort((a, b) => a.distance - b.distance);
-        // Send the response with schools and their distances
+        
 
         
         res.send({
